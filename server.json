@@ -1,6 +1,6 @@
 {
   "name": "io.github.jackluucoding/aisecwatch",
-  "description": "Check AI dependencies for vulnerabilities: Stack Check on lockfiles, the LLM Exposure Registry, and AI security advisories, research and news.",
+  "description": "Check dependencies for AI software advisories, and search AI security advisories and research.",
   "version": "1.0.0",
   "repository": {
     "url": "https://github.com/jackluucoding/aisecwatch-tools",

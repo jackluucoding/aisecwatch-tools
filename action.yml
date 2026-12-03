@@ -1,4 +1,4 @@
-name: "AI Sec Watch Stack Check"
+name: "AI Sec Watch dependency check"
 description: "Check a repository's AI dependencies: version-exact advisories, LLM components, inherited exposure and the authority they reach."
 author: "AI Sec Watch"
 branding:
@@ -27,7 +27,7 @@ inputs:
     required: false
     default: "true"
   api-url:
-    description: "Stack Check API base URL."
+    description: "API base URL."
     required: false
     default: "https://aisecwatch.com"
 
@@ -42,7 +42,7 @@ outputs:
 runs:
   using: "composite"
   steps:
-    - name: Run Stack Check
+    - name: Check the dependencies
       shell: bash
       env:
         INPUT_FILES: ${{ inputs.files }}

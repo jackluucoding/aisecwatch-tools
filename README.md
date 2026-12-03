@@ -2,10 +2,10 @@
 
 Check your AI dependencies before you ship. This repository holds the public tools for
 [AI Sec Watch](https://aisecwatch.com): a GitHub Action, a command-line tool and the MCP server
-listing. They all call the same open service, Stack Check, which reports for a project's
-dependency files:
+listing. They all call the same open service, which reports for a project's dependency files:
 
 - known vulnerabilities in the exact versions you pin (from [OSV](https://osv.dev)), with fixed versions;
+- one version to move to for each vulnerable package, with the advisories it clears;
 - the LLM SDKs, agent frameworks, MCP and retrieval components in the tree;
 - dependencies that reach an LLM component indirectly, from the
   [Exposure Registry](https://aisecwatch.com/packages);
@@ -25,13 +25,13 @@ with AI Sec Watch fields as `aisecwatch:` properties.
 ## GitHub Action
 
 ```yaml
-name: Stack Check
+name: Dependency check
 on: [pull_request, push]
 permissions:
   contents: read
   security-events: write
 jobs:
-  stack-check:
+  dependency-check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -49,10 +49,12 @@ The report appears in the job summary; findings appear in the repository's code 
 ## Command line
 
 ```sh
-npx aisecwatch-stack-check                   # finds lockfiles in the current directory
-npx aisecwatch-stack-check poetry.lock --fail-on critical --sarif out.sarif
-npx aisecwatch-stack-check sbom.cdx.json --cyclonedx ai-bom.cdx.json
+npx github:jackluucoding/aisecwatch-tools#v0       # finds lockfiles in the current directory
+npx github:jackluucoding/aisecwatch-tools#v0 poetry.lock --fail-on critical --sarif out.sarif
+npx github:jackluucoding/aisecwatch-tools#v0 sbom.cdx.json --cyclonedx ai-bom.cdx.json
 ```
+
+The tool is not published on npm. A package of a similar name there is not this one.
 
 Exit codes: 0 no advisory at or above `--fail-on`; 1 at least one; 2 the check could not run.
 
@@ -60,12 +62,12 @@ Exit codes: 0 no advisory at or above `--fail-on`; 1 at least one; 2 the check c
 
 Add `https://aisecwatch.com/api/mcp` as a remote MCP server (Streamable HTTP) in your coding
 assistant. Tools: `check_stack`, `check_llm_exposure`, `search_issues`, `get_issue`, `scan_stack`,
-`latest_digest`. `server.json` describes the server for the official MCP registry; validate and
+`latest_digest`, `dataset_info`, `statistics`. `server.json` describes the server for the official MCP registry; validate and
 publish it with the registry's `mcp-publisher` tool.
 
 ## Privacy
 
-Files are sent to the Stack Check API, processed in memory and not stored. With the vulnerability
+Files are sent to the AI Sec Watch API, processed in memory and not stored. With the vulnerability
 lookup on (default), package names and pinned versions are sent to OSV. Turn it off with
 `osv: false` or `--no-osv`. See [privacy](https://aisecwatch.com/privacy) and
 [terms](https://aisecwatch.com/terms).

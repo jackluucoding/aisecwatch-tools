@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * AI Sec Watch Stack Check from the command line.
+ * The AI Sec Watch dependency check from the command line.
  *
  * Finds dependency manifests, lockfiles and SBOMs (or takes them as arguments), sends them to
- * the Stack Check API, prints a Markdown report, optionally writes JSON, SARIF and a CycloneDX
+ * the AI Sec Watch API, prints a Markdown report, optionally writes JSON, SARIF and a CycloneDX
  * AI-BOM, and exits non-zero when a vulnerability at or above --fail-on is found. Needs Node.js
  * 18 or later and no dependencies.
  *
@@ -65,7 +65,7 @@ function severityOf(v) {
 function toMarkdown(report, api) {
   const s = report.summary;
   const out = [
-    "## Stack Check",
+    "## Dependency check",
     "",
     `${s.dependencies} dependencies (${s.direct} direct, ${s.pinned} pinned), ${s.llmComponents} LLM components, ${s.vulnerabilities} advisories on ${s.vulnerablePackages} pinned packages.`,
   ];
@@ -77,6 +77,14 @@ function toMarkdown(report, api) {
       out.push(`| \`${v.package.name}@${v.package.version}\`${v.package.direct ? "" : " (indirect)"} | [${v.id}](${url}) | ${v.severity ?? "see advisory"} | ${v.fixedVersions.join(", ") || "no fix listed"} |`);
     }
   }
+  const upgrades = (report.upgrades ?? []).filter((u) => u.to !== null);
+  if (upgrades.length) {
+    out.push("", "### Upgrades", "");
+    for (const u of upgrades) {
+      const newLine = u.sameLine === false ? ", and it is a new major line, so check for breaking changes" : "";
+      out.push(`- \`${u.name}\` ${u.from} to ${u.to}: clears ${u.clears} of ${u.advisories} advisories${newLine}.`);
+    }
+  }
   if (report.llmComponents.length) {
     out.push("", "### LLM components", "");
     for (const c of report.llmComponents) out.push(`- \`${c.name}\` ${c.version ?? c.versionSpec ?? ""}${c.direct ? "" : " (indirect)"}`);
@@ -86,7 +94,7 @@ function toMarkdown(report, api) {
     for (const c of report.controls) out.push(`- **${c.title}.** ${c.why}`);
   }
   for (const n of report.notes) out.push("", `> ${n}`);
-  out.push("", `Report by [AI Sec Watch Stack Check](${api}/check). Advisory data from OSV.`);
+  out.push("", `Report by [AI Sec Watch](${api}/integrations). Advisory data from OSV.`);
   return out.join("\n");
 }
 
@@ -116,7 +124,7 @@ function toSarif(report, files, api) {
   return {
     version: "2.1.0",
     $schema: "https://json.schemastore.org/sarif-2.1.0.json",
-    runs: [{ tool: { driver: { name: "AI Sec Watch Stack Check", informationUri: `${api}/check`, rules: [...rules.values()] } }, results }],
+    runs: [{ tool: { driver: { name: "AI Sec Watch dependency check", informationUri: `${api}/integrations`, rules: [...rules.values()] } }, results }],
   };
 }
 
@@ -145,7 +153,7 @@ async function main() {
   });
   const body = await res.json().catch(() => null);
   if (!res.ok || !body?.data) {
-    console.error(`Stack Check failed: ${body?.error?.message ?? res.status}`);
+    console.error(`The check failed: ${body?.error?.message ?? res.status}`);
     return 2;
   }
   const report = body.data;
@@ -182,7 +190,7 @@ main().then(
     process.exitCode = code;
   },
   (err) => {
-    console.error(`Stack Check failed: ${err instanceof Error ? err.message : err}`);
+    console.error(`The check failed: ${err instanceof Error ? err.message : err}`);
     process.exitCode = 2;
   }
 );
